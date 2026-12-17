@@ -237,11 +237,11 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 
   html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line > .inline-metadata-item {
     flex: 0 1 auto;
-    min-inline-size: min(3ch, 100%);
+    min-inline-size: min(2ch, 100%);
   }
 
   html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line > .inline-metadata-item + .inline-metadata-item {
-    max-inline-size: calc(100% - 3ch);
+    max-inline-size: calc(100% - 2ch);
   }
 }
 
