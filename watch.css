@@ -88,7 +88,8 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper {
   position: relative;
   display: grid;
-  grid-template-columns: var(--search-avatar-track, 0px) minmax(0, max-content) fit-content(100%) minmax(0, 1fr);
+  container-type: inline-size;
+  grid-template-columns: var(--search-avatar-track, 0px) minmax(0, max-content) max-content minmax(0, 1fr);
   align-items: center;
   width: 100%;
   margin: var(--search-details-gap) 0 0;
@@ -159,7 +160,6 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer :is(#channel-info > #channel-name, #channel-info > #attributed-channel-name, #meta > ytd-video-meta-block) {
-  max-width: 100%;
   margin: 2px 0 0;
 }
 
@@ -173,11 +173,14 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta > ytd-video-meta-block {
   grid-area: 2 / 3;
-  min-width: max-content;
+  min-width: 0;
+  max-inline-size: max(0px, calc(100cqi - var(--search-avatar-track, 0px) - var(--search-channel-space, 0px) - var(--search-byline-gap, 0px)));
+  margin-inline-start: var(--search-byline-gap, 0px);
 }
 
-html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper:has(> #channel-info:not([hidden]) > :is(#channel-name, #attributed-channel-name):not([hidden])) > #meta > ytd-video-meta-block {
-  margin-inline-start: 8px;
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper:has(> #channel-info:not([hidden]) > :is(#channel-name, #attributed-channel-name):not([hidden])) {
+  --search-channel-space: 42px;
+  --search-byline-gap: 8px;
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer :is(#channel-info > #channel-name, #channel-info > #attributed-channel-name, #meta #metadata-line) {
@@ -190,6 +193,17 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line {
   flex-wrap: nowrap;
   white-space: nowrap;
+  overflow: hidden;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line > .inline-metadata-item {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line > .inline-metadata-item + .inline-metadata-item {
+  flex: none;
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line:has(> .inline-metadata-item + .inline-metadata-item)::before {
