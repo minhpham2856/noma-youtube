@@ -9,6 +9,10 @@ html[data-video-grid] :is(ytd-search ytd-section-list-renderer, ytd-search ytd-i
   gap: 24px 16px;
 }
 
+html[data-video-grid] ytd-search :is(ytd-section-list-renderer, ytd-item-section-renderer) > #contents {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(168px, calc((100% + 16px) / var(--video-grid-columns, 4) - 16px))), 1fr));
+}
+
 html[data-video-grid] :is(ytd-search ytd-item-section-renderer, ytd-rich-grid-renderer) > #contents > :not(ytd-video-renderer, ytd-rich-item-renderer) {
   grid-column: 1 / -1;
 }
