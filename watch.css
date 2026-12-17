@@ -43,6 +43,7 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
   --search-details-gap: 12px;
   --search-avatar-size: 36px;
   --search-avatar-gap: 8px;
+  container: search-card / inline-size;
   position: relative;
   isolation: isolate;
   align-self: start;
@@ -88,7 +89,6 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper {
   position: relative;
   display: grid;
-  container-type: inline-size;
   grid-template-columns: var(--search-avatar-track, 0px) minmax(0, max-content) max-content minmax(0, 1fr);
   align-items: center;
   width: 100%;
@@ -219,6 +219,30 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line > .inline-metadata-item + .inline-metadata-item::before {
   content: "";
+}
+
+@container search-card (width < 240px) {
+  html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper {
+    --search-avatar-size: 0px;
+    --search-avatar-gap: 0px;
+  }
+
+  html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info > :is(#channel-thumbnail, #avatar):not([hidden], :empty) {
+    display: none;
+  }
+
+  html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line:has(> .inline-metadata-item + .inline-metadata-item)::before {
+    display: none;
+  }
+
+  html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line > .inline-metadata-item {
+    flex: 0 1 auto;
+    min-inline-size: min(3ch, 100%);
+  }
+
+  html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line > .inline-metadata-item + .inline-metadata-item {
+    max-inline-size: calc(100% - 3ch);
+  }
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info :is(#channel-name, #attributed-channel-name, #container, #text-container, #text, #text a) {
