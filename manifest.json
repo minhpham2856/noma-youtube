@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Watch Grid",
+  "version": "1.4.1",
+  "description": "Arrange your YouTube player, comments, description and recommendations in four fixed panels, and videos on home and search pages in a configurable grid.",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "assets/icon-16.png",
+    "32": "assets/icon-32.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
+  "action": {
+    "default_title": "YouTube Watch Grid settings",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["settings.js", "browse.js", "watch.js"],
+      "css": ["watch.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
