@@ -83,9 +83,9 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper {
   position: relative;
-  flex-flow: row wrap;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) fit-content(100%);
   align-items: center;
-  column-gap: 8px;
   width: 100%;
   margin: var(--search-details-gap) 0 0;
   padding: 0;
@@ -102,7 +102,7 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #title-wrapper {
   position: relative;
   display: block;
-  flex: 0 0 100%;
+  grid-area: 1 / 1 / 2 / -1;
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #title-wrapper > h3 {
@@ -160,7 +160,7 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info > :is(#channel-name, #attributed-channel-name) {
-  order: 1;
+  grid-area: 2 / 1;
   align-items: center;
   max-height: 2rem;
   --ytd-channel-name-text-font-size: 1.4rem;
@@ -168,8 +168,13 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta > ytd-video-meta-block {
-  order: 2;
+  grid-area: 2 / 2;
   min-width: 0;
+  overflow: hidden;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper:has(> #channel-info:not([hidden]) > :is(#channel-name, #attributed-channel-name):not([hidden])) {
+  column-gap: 8px;
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer :is(#channel-info > #channel-name, #channel-info > #attributed-channel-name, #meta #metadata-line) {
@@ -179,9 +184,15 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
   line-height: 2rem;
 }
 
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #meta #metadata-line:has(> .inline-metadata-item + .inline-metadata-item)::before {
   content: "";
   align-self: center;
+  flex: none;
   inline-size: 12px;
   block-size: 12px;
   margin-inline-end: 4px;
@@ -193,7 +204,7 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
   content: "";
 }
 
-html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info :is(#channel-name, #attributed-channel-name, #container, #text, #text a) {
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info :is(#channel-name, #attributed-channel-name, #container, #text-container, #text, #text a) {
   min-width: 0;
   max-width: 100%;
 }
@@ -210,8 +221,7 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper > :is(#badges, #expandable-metadata, #buttons) {
-  order: 3;
-  flex: 0 0 100%;
+  grid-column: 1 / -1;
   min-width: 0;
   max-width: 100%;
 }
