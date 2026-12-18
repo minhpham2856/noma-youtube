@@ -18,6 +18,39 @@ html[data-video-grid] :is(ytd-search ytd-item-section-renderer, ytd-rich-grid-re
   grid-column: 1 / -1;
 }
 
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > :is(ytd-reel-shelf-renderer, grid-shelf-view-model:has(.shortsLockupViewModelHost)) {
+  margin-block: 0;
+  min-width: 0;
+}
+
+html[data-video-grid] ytd-search grid-shelf-view-model:has(.shortsLockupViewModelHost) .ytGridShelfViewModelGridShelfRow {
+  gap: 16px;
+  margin-block: 0;
+}
+
+html[data-video-grid] ytd-search grid-shelf-view-model:has(.shortsLockupViewModelHost) .ytGridShelfViewModelGridShelfItem {
+  flex: 1;
+  min-width: 0;
+  margin-inline: 0 !important;
+}
+
+html[data-video-grid] ytd-search grid-shelf-view-model .shortsLockupViewModelHostThumbnailParentContainer {
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+}
+
+html[data-video-grid] ytd-search grid-shelf-view-model .shortsLockupViewModelHostThumbnailParentContainer > yt-thumbnail-view-model {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0;
+  border-radius: inherit;
+}
+
+html[data-video-grid] ytd-search ytd-reel-shelf-renderer ytd-reel-item-renderer #thumbnail {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
 @scope (html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > yt-lockup-view-model:has(> .ytLockupViewModelHost > .ytLockupViewModelContentImage:is([href*="&list="], [href^="/playlist?"]))) {
   :scope {
     align-self: start;
