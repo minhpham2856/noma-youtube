@@ -3,8 +3,11 @@ html:has(ytd-watch-flexy[data-watch-grid]) {
   overscroll-behavior: none;
 }
 
+html[data-video-grid] {
+  --video-card-inset: 12px;
+}
+
 html[data-video-grid] :is(ytd-search ytd-section-list-renderer, ytd-search ytd-item-section-renderer, ytd-rich-grid-renderer) > #contents,
-html[data-video-grid] ytd-search ytd-shelf-renderer ytd-vertical-list-renderer > #items,
 html[data-video-grid] ytd-browse[page-subtype="playlist"] yt-item-section-renderer > #contents:has(> div > yt-lockup-view-model) {
   display: grid !important;
   grid-template-columns: repeat(var(--video-grid-columns, 4), minmax(0, 1fr));
@@ -12,7 +15,6 @@ html[data-video-grid] ytd-browse[page-subtype="playlist"] yt-item-section-render
 }
 
 html[data-video-grid] ytd-search :is(ytd-section-list-renderer, ytd-item-section-renderer) > #contents,
-html[data-video-grid] ytd-search ytd-shelf-renderer ytd-vertical-list-renderer > #items,
 html[data-video-grid] ytd-browse[page-subtype="playlist"] yt-item-section-renderer > #contents:has(> div > yt-lockup-view-model) {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(168px, calc((100% + 16px) / var(--video-grid-columns, 4) - 16px))), 1fr));
 }
@@ -22,7 +24,6 @@ html[data-video-grid] ytd-search :is(ytd-section-list-renderer, ytd-item-section
 }
 
 html[data-video-grid] :is(ytd-search ytd-item-section-renderer, ytd-rich-grid-renderer) > #contents > :not(ytd-video-renderer, ytd-rich-item-renderer, ytd-search ytd-item-section-renderer > #contents > :is(ytd-channel-renderer, yt-lockup-view-model:has(> .ytLockupViewModelHost > .ytLockupViewModelContentImage:is([href*="&list="], [href^="/playlist?"])))),
-html[data-video-grid] ytd-search ytd-shelf-renderer ytd-vertical-list-renderer > #items > :not(ytd-video-renderer),
 html[data-video-grid] ytd-browse[page-subtype="playlist"] yt-item-section-renderer > #contents:has(> div > yt-lockup-view-model) > :not(div:has(> yt-lockup-view-model)) {
   grid-column: 1 / -1;
 }
@@ -35,6 +36,113 @@ html[data-video-grid] ytd-browse[page-subtype="playlist"] yt-item-section-render
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > :is(ytd-reel-shelf-renderer, grid-shelf-view-model:has(.shortsLockupViewModelHost)) {
   margin-block: 0;
   min-width: 0;
+}
+
+html[data-video-grid] ytd-search ytd-shelf-renderer:has([data-video-grid-shelf]) {
+  margin-block: 0;
+  min-width: 0;
+
+  & > #dismissible > .grid-subheader {
+    margin-block-start: 8px;
+  }
+
+  & > #dismissible > .grid-subheader #title-container {
+    margin-block: 0;
+  }
+
+  & > #dismissible > #contents {
+    margin-block-start: 0;
+  }
+
+  & [data-video-grid-shelf] {
+    --shelf-gap: 16px;
+    --shelf-columns: max(1, min(var(--video-grid-columns, 4), round(down, calc((100cqi + var(--shelf-gap)) / (168px + var(--shelf-gap))), 1)));
+    position: relative;
+    container-type: inline-size;
+    padding-block-end: 0;
+  }
+
+  & [data-video-grid-shelf] > #items {
+    --shelf-card-width: calc((100% + var(--shelf-gap)) / var(--shelf-columns) - var(--shelf-gap));
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--shelf-card-width);
+    column-gap: var(--shelf-gap);
+    margin-inline: calc(-1 * var(--video-card-inset));
+    margin-block-end: calc(-1 * var(--video-card-inset));
+    padding: var(--video-card-inset);
+    overflow: auto hidden;
+    scroll-behavior: smooth;
+    scroll-padding-inline: var(--video-card-inset);
+    scroll-snap-type: inline proximity;
+    scrollbar-width: none;
+  }
+
+  & [data-video-grid-shelf] > #items > ytd-video-renderer {
+    scroll-snap-align: start;
+  }
+
+  & [data-video-grid-shelf] > #more {
+    display: none;
+  }
+
+  & .video-grid-shelf-button {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(var(--video-card-inset) + ((100cqi + var(--shelf-gap)) / var(--shelf-columns) - var(--shelf-gap)) * .28125);
+    display: grid;
+    place-items: center;
+    translate: 0 -50%;
+    inline-size: 40px;
+    block-size: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--yt-spec-base-background, Canvas);
+    color: var(--yt-spec-text-primary, CanvasText);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+    font: 500 2.4rem / 1 Roboto, Arial, sans-serif;
+    cursor: pointer;
+  }
+
+  & .video-grid-shelf-button[hidden] {
+    display: none;
+  }
+
+  & .video-grid-shelf-button[data-show-more] {
+    font-size: 1.4rem;
+  }
+
+  & .video-grid-shelf-button[data-direction="previous"] {
+    inset-inline-start: -16px;
+  }
+
+  & .video-grid-shelf-button[data-direction="next"] {
+    inset-inline-end: -16px;
+  }
+
+  & .video-grid-shelf-button:not([data-show-more]):dir(rtl) {
+    scale: -1 1;
+  }
+
+  & .video-grid-shelf-button[aria-disabled="true"] {
+    opacity: .6;
+    cursor: default;
+  }
+
+  & #expandable-metadata:has(> ytd-expandable-metadata-renderer[is-expanded]) {
+    block-size: auto !important;
+  }
+
+  & #expandable-metadata > ytd-expandable-metadata-renderer[is-expanded] {
+    position: relative;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-video-grid] ytd-search [data-video-grid-shelf] > #items {
+    scroll-behavior: auto;
+  }
 }
 
 html[data-video-grid] ytd-search grid-shelf-view-model:has(.shortsLockupViewModelHost) .ytGridShelfViewModelGridShelfRow {
@@ -220,7 +328,6 @@ html[data-video-grid] ytd-search :is(ytd-section-list-renderer, ytd-item-section
 
 html[data-video-grid] ytd-browse[page-subtype="playlist"] yt-item-section-renderer > #contents > div > yt-lockup-view-model,
 html[data-video-grid] ytd-search :is(ytd-item-section-renderer, ytd-vertical-list-renderer) > :is(#contents, #items) > ytd-video-renderer {
-  --video-card-inset: 12px;
   --video-thumbnail-radius: 12px;
   --video-details-gap: 12px;
   position: relative;

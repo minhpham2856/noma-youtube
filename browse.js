@@ -5,10 +5,19 @@
   const playlistCard = 'ytd-browse[page-subtype="playlist"] yt-item-section-renderer > #contents > div > yt-lockup-view-model';
   const attributedByline = `${searchCard} #channel-info > #attributed-channel-name`;
   const bylineBadges = "[data-video-grid-byline-badges]";
+  const shelfList = "ytd-shelf-renderer ytd-vertical-list-renderer";
+  const shelves = new Map();
+  const shelfSizes = new ResizeObserver(entries => {
+    for (const { target } of entries) shelves.get(target)?.refresh();
+  });
   let search;
-  const bylineObserver = new MutationObserver(records => {
+  const searchObserver = new MutationObserver(records => {
     const bylines = new Set();
+    const lists = new Set();
     for (const { target, addedNodes, removedNodes } of records) {
+      const list = target.closest?.(shelfList);
+      if (list && (target === list || target.closest("#more")?.parentElement === list ||
+          target.matches("#items") && target.parentElement === list)) lists.add(list);
       const text = target.closest?.(`${attributedByline} > yt-text-view-model`);
       if (text) bylines.add(text.parentElement);
       if (target.matches?.(attributedByline) &&
@@ -16,6 +25,8 @@
         bylines.add(target);
       }
       for (const node of addedNodes) {
+        if (node.matches?.(shelfList)) lists.add(node);
+        node.querySelectorAll?.(shelfList).forEach(list => lists.add(list));
         if (node.matches?.(attributedByline)) bylines.add(node);
         node.querySelectorAll?.(attributedByline).forEach(byline => bylines.add(byline));
       }
@@ -23,7 +34,106 @@
     for (const byline of bylines) {
       if (search?.contains(byline)) syncBylineBadges(byline);
     }
+    for (const list of shelves.keys()) {
+      if (!search?.contains(list)) removeShelf(list);
+    }
+    for (const list of lists) {
+      if (search?.contains(list)) syncShelf(list);
+    }
   });
+
+  function shelfButton(direction) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "video-grid-shelf-button";
+    button.dataset.direction = direction;
+    return button;
+  }
+
+  function removeShelf(list) {
+    shelves.get(list).remove();
+    shelves.delete(list);
+    shelfSizes.unobserve(list);
+  }
+
+  function syncShelf(list) {
+    const items = list.querySelector(":scope > #items");
+    const existing = shelves.get(list);
+    if (existing && existing.items === items) {
+      existing.refresh();
+      return;
+    }
+    if (existing) removeShelf(list);
+    if (!items?.querySelector(":scope > ytd-video-renderer")) return;
+
+    const previous = shelfButton("previous");
+    const next = shelfButton("next");
+    const nativeMore = () => list.querySelector(":scope > #more:not([hidden]) > [role='button']");
+    const position = () => Math.abs(items.scrollLeft);
+    const distance = () => items.scrollWidth - items.clientWidth;
+    const scroll = amount => items.scrollBy({
+      left: getComputedStyle(items).direction === "rtl" ? -amount : amount,
+      behavior: "auto"
+    });
+    const label = (button, text, description) => {
+      if (button.textContent !== text) button.textContent = text;
+      button.setAttribute("aria-label", description);
+      button.title = description;
+    };
+    const setAvailable = (button, available) => {
+      button.hidden = !available && document.activeElement !== button;
+      button.setAttribute("aria-disabled", String(!available));
+    };
+    let revealFrom;
+    function refresh() {
+      const more = nativeMore();
+      if (revealFrom !== undefined && !more) {
+        const first = items.children[0];
+        const revealed = items.children[revealFrom];
+        revealFrom = undefined;
+        if (first && revealed) {
+          scroll(Math.abs(revealed.offsetLeft - first.offsetLeft) - position());
+        }
+      }
+      const moreLabel = more?.getAttribute("aria-label") || more?.textContent.trim();
+      const count = moreLabel?.match(/\p{Nd}+/u)?.[0];
+      label(next, count ? `+${count}` : "›", moreLabel || "Scroll to more videos");
+      next.toggleAttribute("data-show-more", Boolean(more));
+      setAvailable(previous, position() > 1);
+      setAvailable(next, Boolean(more) || distance() - position() > 1);
+    }
+    function turn(direction) {
+      const gap = parseFloat(getComputedStyle(items).columnGap);
+      const padding = parseFloat(getComputedStyle(items).paddingInlineStart);
+      scroll(direction * (items.clientWidth - 2 * padding + gap));
+    }
+    label(previous, "‹", "Scroll to previous videos");
+    previous.addEventListener("click", () => {
+      if (position() > 1) turn(-1);
+    });
+    next.addEventListener("click", () => {
+      const more = nativeMore();
+      if (more) {
+        revealFrom = items.childElementCount;
+        more.click();
+        refresh();
+      } else if (distance() - position() > 1) {
+        turn(1);
+      }
+    });
+    for (const button of [previous, next]) button.addEventListener("blur", refresh);
+    items.addEventListener("scroll", refresh);
+    list.dataset.videoGridShelf = "";
+    list.append(previous, next);
+    shelves.set(list, { items, refresh, remove() {
+      items.removeEventListener("scroll", refresh);
+      previous.remove();
+      next.remove();
+      delete list.dataset.videoGridShelf;
+    } });
+    shelfSizes.observe(list);
+    refresh();
+  }
 
   function syncBylineBadges(byline) {
     const existing = byline.querySelector(`:scope > ${bylineBadges}`);
@@ -39,14 +149,16 @@
     if (!existing) byline.append(group);
   }
 
-  function watchSearchBylines() {
+  function watchSearch() {
     const next = settings.grid.enabled && location.pathname === "/results" ? document.querySelector("ytd-search") : null;
     if (search === next) return;
-    bylineObserver.disconnect();
+    searchObserver.disconnect();
+    for (const list of shelves.keys()) removeShelf(list);
     search = next;
     if (!search) return;
     search.querySelectorAll(attributedByline).forEach(syncBylineBadges);
-    bylineObserver.observe(search, { childList: true, subtree: true });
+    search.querySelectorAll(shelfList).forEach(syncShelf);
+    searchObserver.observe(search, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
   }
 
   function sampleTint(src) {
@@ -101,13 +213,14 @@
   function apply() {
     document.documentElement.toggleAttribute("data-video-grid", settings.grid.enabled);
     document.documentElement.style.setProperty("--video-grid-columns", settings.grid.columns);
-    watchSearchBylines();
+    watchSearch();
+    for (const { refresh } of shelves.values()) refresh();
   }
   function update(patch) {
     settings = gridSettings.normalize({ ...settings, ...patch });
     apply();
   }
-  document.addEventListener("yt-navigate-finish", watchSearchBylines);
+  document.addEventListener("yt-navigate-finish", watchSearch);
   gridSettings.subscribe(update);
   gridSettings.load().then(update, apply);
 })();
