@@ -1,6 +1,51 @@
 (() => {
   let settings = gridSettings.normalize();
   const tintCache = new Map();
+  const attributedByline = "ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info > #attributed-channel-name";
+  const bylineBadges = "[data-video-grid-byline-badges]";
+  let search;
+  const bylineObserver = new MutationObserver(records => {
+    const bylines = new Set();
+    for (const { target, addedNodes, removedNodes } of records) {
+      const text = target.closest?.(`${attributedByline} > yt-text-view-model`);
+      if (text) bylines.add(text.parentElement);
+      if (target.matches?.(attributedByline) &&
+          [...addedNodes, ...removedNodes].some(node => node.localName === "yt-text-view-model")) {
+        bylines.add(target);
+      }
+      for (const node of addedNodes) {
+        if (node.matches?.(attributedByline)) bylines.add(node);
+        node.querySelectorAll?.(attributedByline).forEach(byline => bylines.add(byline));
+      }
+    }
+    for (const byline of bylines) {
+      if (search?.contains(byline)) syncBylineBadges(byline);
+    }
+  });
+
+  function syncBylineBadges(byline) {
+    const existing = byline.querySelector(`:scope > ${bylineBadges}`);
+    const icons = byline.querySelectorAll(":scope > yt-text-view-model .ytAttributedStringImageElement svg");
+    if (!icons.length) {
+      existing?.remove();
+      return;
+    }
+    const group = existing || document.createElement("span");
+    group.dataset.videoGridBylineBadges = "";
+    group.setAttribute("aria-hidden", "true");
+    group.replaceChildren(...Array.from(icons, icon => icon.cloneNode(true)));
+    if (!existing) byline.append(group);
+  }
+
+  function watchSearchBylines() {
+    const next = settings.grid.enabled && location.pathname === "/results" ? document.querySelector("ytd-search") : null;
+    if (search === next) return;
+    bylineObserver.disconnect();
+    search = next;
+    if (!search) return;
+    search.querySelectorAll(attributedByline).forEach(syncBylineBadges);
+    bylineObserver.observe(search, { childList: true, subtree: true });
+  }
 
   function sampleTint(src) {
     return new Promise((resolve, reject) => {
@@ -54,11 +99,13 @@
   function apply() {
     document.documentElement.toggleAttribute("data-video-grid", settings.grid.enabled);
     document.documentElement.style.setProperty("--video-grid-columns", settings.grid.columns);
+    watchSearchBylines();
   }
   function update(patch) {
     settings = gridSettings.normalize({ ...settings, ...patch });
     apply();
   }
+  document.addEventListener("yt-navigate-finish", watchSearchBylines);
   gridSettings.subscribe(update);
   gridSettings.load().then(update, apply);
 })();

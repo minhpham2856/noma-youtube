@@ -326,14 +326,14 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
   object-fit: cover;
 }
 
-html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer :is(#channel-info > #channel-name, #channel-info > #attributed-channel-name, #meta > ytd-video-meta-block) {
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info > :is(#channel-name, #attributed-channel-name) {
   margin: 2px 0 0;
 }
 
-html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info > :is(#channel-name, #attributed-channel-name) {
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info > :is(#channel-name, #attributed-channel-name):not([hidden]) {
+  display: flex;
   grid-area: 2 / 2;
   align-items: center;
-  max-height: 2rem;
   --ytd-channel-name-text-font-size: 1.4rem;
   --ytd-channel-name-text-line-height: 2rem;
 }
@@ -342,6 +342,7 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
   grid-area: 2 / 3;
   min-width: 0;
   max-inline-size: max(0px, calc(100cqi - var(--search-avatar-track, 0px) - var(--search-channel-space, 0px) - var(--search-byline-gap, 0px)));
+  margin: 2px 0 0;
   margin-inline-start: var(--search-byline-gap, 0px);
 }
 
@@ -350,7 +351,7 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
   --search-byline-gap: 8px;
 }
 
-html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer :is(#channel-info > #channel-name, #channel-info > #attributed-channel-name, #meta #metadata-line) {
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer :is(#channel-info > #channel-name, #channel-info > #attributed-channel-name:not([hidden]), #meta #metadata-line) {
   font-family: Roboto, Arial, sans-serif;
   font-size: 1.4rem;
   font-weight: 400;
@@ -412,15 +413,45 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
   }
 }
 
-html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info :is(#channel-name, #attributed-channel-name, #container, #text-container, #text, #text a) {
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info :is(#channel-name, #attributed-channel-name, #container, #text-container, #text, yt-text-view-model) {
   min-width: 0;
   max-width: 100%;
 }
 
-html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info :is(#attributed-channel-name, #text, #text > a) {
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info :is(#channel-name #text, #attributed-channel-name > yt-text-view-model) {
+  display: block;
+  font: inherit;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info :is(#channel-name #text > a, #attributed-channel-name .ytAttributedStringHost) {
+  display: inline;
+  font: inherit;
+  white-space: inherit;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info #attributed-channel-name:has(> [data-video-grid-byline-badges]) yt-text-view-model .ytAttributedStringInlineBlockMod:has(.ytAttributedStringImageElement) {
+  display: none;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info [data-video-grid-byline-badges] {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  margin-inline-start: 4px;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info [data-video-grid-byline-badges] > svg {
+  inline-size: 12px !important;
+  block-size: 12px !important;
+  fill: currentColor;
+}
+
+html:not([data-video-grid]) [data-video-grid-byline-badges] {
+  display: none;
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info #channel-name > ytd-badge-supported-renderer {
@@ -455,6 +486,10 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper > #badges :is(badge-shape:not(.ytBadgeShapeLive), .badge:not(.badge-style-type-live-now)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 4px;
   background: #fff;
   color: #000;
   font-weight: 700;
