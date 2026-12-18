@@ -1,7 +1,9 @@
 (() => {
   let settings = gridSettings.normalize();
   const tintCache = new Map();
-  const attributedByline = "ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info > #attributed-channel-name";
+  const searchCard = ":is(ytd-item-section-renderer, ytd-vertical-list-renderer) > :is(#contents, #items) > ytd-video-renderer";
+  const playlistCard = 'ytd-browse[page-subtype="playlist"] yt-item-section-renderer > #contents > div > yt-lockup-view-model';
+  const attributedByline = `${searchCard} #channel-info > #attributed-channel-name`;
   const bylineBadges = "[data-video-grid-byline-badges]";
   let search;
   const bylineObserver = new MutationObserver(records => {
@@ -77,9 +79,9 @@
 
   document.addEventListener("pointerover", event => {
     if (!settings.grid.enabled) return;
-    const card = event.target.closest?.("ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer");
+    const card = event.target.closest?.(`ytd-search ${searchCard}, ${playlistCard}`);
     if (!card) return;
-    const image = card.querySelector("ytd-thumbnail img");
+    const image = card.querySelector(":is(ytd-thumbnail, .ytLockupViewModelContentImage) img");
     const src = image?.currentSrc || image?.src;
     if (!src || card.dataset.videoGridTint === src) return;
     const applyTint = color => {
