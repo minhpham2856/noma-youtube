@@ -14,7 +14,7 @@ html[data-video-grid] ytd-search :is(ytd-section-list-renderer, ytd-item-section
   grid-auto-flow: dense;
 }
 
-html[data-video-grid] :is(ytd-search ytd-item-section-renderer, ytd-rich-grid-renderer) > #contents > :not(ytd-video-renderer, ytd-rich-item-renderer, ytd-search ytd-item-section-renderer > #contents > yt-lockup-view-model:has(> .ytLockupViewModelHost > .ytLockupViewModelContentImage:is([href*="&list="], [href^="/playlist?"]))) {
+html[data-video-grid] :is(ytd-search ytd-item-section-renderer, ytd-rich-grid-renderer) > #contents > :not(ytd-video-renderer, ytd-rich-item-renderer, ytd-search ytd-item-section-renderer > #contents > :is(ytd-channel-renderer, yt-lockup-view-model:has(> .ytLockupViewModelHost > .ytLockupViewModelContentImage:is([href*="&list="], [href^="/playlist?"])))) {
   grid-column: 1 / -1;
 }
 
@@ -49,6 +49,81 @@ html[data-video-grid] ytd-search grid-shelf-view-model .shortsLockupViewModelHos
 html[data-video-grid] ytd-search ytd-reel-shelf-renderer ytd-reel-item-renderer #thumbnail {
   border-radius: 12px;
   overflow: hidden;
+}
+
+@scope (html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-channel-renderer) {
+  :scope {
+    align-self: start;
+    min-width: 0;
+    margin: 0 !important;
+  }
+
+  :scope #content-section,
+  :scope #info-section {
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  :scope #content-section {
+    gap: 12px;
+  }
+
+  :scope #avatar-section {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    background: var(--yt-spec-badge-chip-background);
+  }
+
+  :scope #avatar-section > a {
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :scope #avatar {
+    width: 100%;
+    height: 100%;
+  }
+
+  :scope #avatar yt-img-shadow {
+    width: min(40%, 104px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  :scope #avatar img {
+    width: 100%;
+    height: 100%;
+  }
+
+  :scope #info-section {
+    align-items: start;
+    gap: 8px;
+  }
+
+  :scope #main-link,
+  :scope #info {
+    flex: none;
+    max-width: 100%;
+  }
+
+  :scope #info {
+    box-sizing: border-box;
+    padding: 0;
+  }
+
+  :scope #description {
+    display: none;
+  }
+
+  :scope #buttons,
+  :scope #subscribe-button {
+    padding: 0;
+  }
 }
 
 @scope (html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > yt-lockup-view-model:has(> .ytLockupViewModelHost > .ytLockupViewModelContentImage:is([href*="&list="], [href^="/playlist?"]))) {
