@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "YouTube Watch Grid",
   "version": "1.4.1",
-  "description": "Arrange your YouTube player, comments, description and recommendations in four fixed panels, and videos on home and search pages in a configurable grid.",
+  "description": "Arrange your YouTube player, comments, description and recommendations in four fixed panels, and videos on home, search and playlist pages in a configurable grid.",
   "permissions": ["storage"],
   "icons": {
     "16": "assets/icon-16.png",
