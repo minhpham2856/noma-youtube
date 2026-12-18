@@ -70,7 +70,7 @@ html[data-video-grid] :is(ytd-search ytd-item-section-renderer, ytd-rich-grid-re
     line-height: 2rem;
   }
 
-  .ytContentMetadataViewModelHost > .ytContentMetadataViewModelMetadataRow:not(:first-child) {
+  .ytContentMetadataViewModelHost > .ytContentMetadataViewModelMetadataRow:not(:first-child, :has(a[href^="/playlist?"])) {
     display: none;
   }
 }
