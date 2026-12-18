@@ -261,26 +261,47 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
   margin-inline-end: 0;
 }
 
-html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper > :is(#badges, #expandable-metadata, #buttons) {
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper > :is(#expandable-metadata, #buttons) {
   grid-column: 2 / -1;
   min-width: 0;
   max-width: 100%;
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper > #badges {
-  margin: 0;
-}
-
-html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper > #badges:has(.ytBadgeSupportedRendererBadgeShape:not(:has(.ytBadgeShapeLive)), .badge:not(.badge-style-type-live-now)):not([hidden]) {
-  margin: 2px 0 0;
-}
-
-html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #dismissible:not(:has(ytd-thumbnail [overlay-style="LIVE"])) .text-wrapper > #badges :is(.ytBadgeSupportedRendererBadgeShape:has(.ytBadgeShapeLive), .badge-style-type-live-now) {
   position: absolute;
-  inset-block-end: calc(100% + var(--search-details-gap) + 8px);
-  inset-inline-end: 8px;
+  inset-block-end: calc(100% + var(--search-details-gap));
+  inset-inline: 0;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 9;
+  padding: var(--search-card-inset);
   margin: 0;
+  align-items: flex-start;
   pointer-events: none;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper > #badges :is(.ytBadgeSupportedRendererBadgeShape, .badge) {
+  margin: 0;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper > #badges > yt-badge-supported-renderer {
+  gap: 4px;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper > #badges :is(badge-shape:not(.ytBadgeShapeLive), .badge:not(.badge-style-type-live-now)) {
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer .text-wrapper > #badges :is(.ytBadgeSupportedRendererBadgeShape:has(.ytBadgeShapeLive), .badge-style-type-live-now) {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-end: 8px;
+}
+
+html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #dismissible:has(ytd-thumbnail [overlay-style="LIVE"]) .text-wrapper > #badges :is(.ytBadgeSupportedRendererBadgeShape:has(.ytBadgeShapeLive), .badge-style-type-live-now) {
+  display: none;
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer :is(.metadata-snippet-container, .metadata-snippet-container-one-line, #description-text) {
