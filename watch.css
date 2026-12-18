@@ -13,8 +13,66 @@ html[data-video-grid] ytd-search :is(ytd-section-list-renderer, ytd-item-section
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(168px, calc((100% + 16px) / var(--video-grid-columns, 4) - 16px))), 1fr));
 }
 
-html[data-video-grid] :is(ytd-search ytd-item-section-renderer, ytd-rich-grid-renderer) > #contents > :not(ytd-video-renderer, ytd-rich-item-renderer) {
+html[data-video-grid] :is(ytd-search ytd-item-section-renderer, ytd-rich-grid-renderer) > #contents > :not(ytd-video-renderer, ytd-rich-item-renderer, ytd-search ytd-item-section-renderer > #contents > yt-lockup-view-model:has(> .ytLockupViewModelHost > .ytLockupViewModelContentImage:is([href*="&list="], [href^="/playlist?"]))) {
   grid-column: 1 / -1;
+}
+
+@scope (html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > yt-lockup-view-model:has(> .ytLockupViewModelHost > .ytLockupViewModelContentImage:is([href*="&list="], [href^="/playlist?"]))) {
+  :scope {
+    align-self: start;
+    min-width: 0;
+    margin: 0 !important;
+  }
+
+  :scope > .ytLockupViewModelHost {
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .ytLockupViewModelHorizontal > .ytLockupViewModelContentImage {
+    display: block;
+    width: 100% !important;
+    max-width: none;
+    padding: 0;
+  }
+
+  .ytLockupViewModelContentImage :is(.ytCollectionThumbnailViewModelHost, .ytThumbnailViewModelHost) {
+    width: 100%;
+  }
+
+  .ytLockupViewModelContentImage .ytThumbnailViewModelHost {
+    box-sizing: border-box;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    padding: 0;
+    border-radius: 12px;
+  }
+
+  .ytLockupViewModelHorizontal > .ytLockupViewModelMetadata {
+    margin-top: 12px;
+  }
+
+  .ytLockupMetadataViewModelHost.ytLockupMetadataViewModelStandard .ytLockupMetadataViewModelTitle {
+    font: 500 1.6rem / 2.2rem Roboto, Arial, sans-serif;
+    max-height: 4.4rem;
+    -webkit-line-clamp: 2;
+  }
+
+  .ytContentMetadataViewModelHost > .ytContentMetadataViewModelMetadataRow {
+    flex-wrap: nowrap;
+    padding: 0;
+    white-space: nowrap;
+  }
+
+  .ytContentMetadataViewModelMetadataRow > .ytContentMetadataViewModelMetadataText {
+    font-size: 1.4rem;
+    line-height: 2rem;
+  }
+
+  .ytContentMetadataViewModelHost > .ytContentMetadataViewModelMetadataRow:not(:first-child) {
+    display: none;
+  }
 }
 
 html[data-video-grid] ytd-search ytd-section-list-renderer > #contents > ytd-item-section-renderer:not([hidden]),
