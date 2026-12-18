@@ -445,8 +445,8 @@ html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-vid
 }
 
 html[data-video-grid] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer #channel-info [data-video-grid-byline-badges] > svg {
-  inline-size: 14px;
-  block-size: 14px;
+  inline-size: 12px !important;
+  block-size: 12px !important;
   fill: currentColor;
 }
 
