@@ -95,12 +95,14 @@
           scroll(Math.abs(revealed.offsetLeft - first.offsetLeft) - position());
         }
       }
-      const moreLabel = more?.getAttribute("aria-label") || more?.textContent.trim();
+      const canScrollForward = distance() - position() > 1;
+      const showMore = !canScrollForward && Boolean(more);
+      const moreLabel = showMore ? more.getAttribute("aria-label") || more.textContent.trim() : "";
       const count = moreLabel?.match(/\p{Nd}+/u)?.[0];
       label(next, count ? `+${count}` : "›", moreLabel || "Scroll to more videos");
-      next.toggleAttribute("data-show-more", Boolean(more));
+      next.toggleAttribute("data-show-more", showMore);
       setAvailable(previous, position() > 1);
-      setAvailable(next, Boolean(more) || distance() - position() > 1);
+      setAvailable(next, canScrollForward || showMore);
     }
     function turn(direction) {
       const gap = parseFloat(getComputedStyle(items).columnGap);
@@ -112,13 +114,14 @@
       if (position() > 1) turn(-1);
     });
     next.addEventListener("click", () => {
+      const canScrollForward = distance() - position() > 1;
       const more = nativeMore();
-      if (more) {
+      if (canScrollForward) {
+        turn(1);
+      } else if (more) {
         revealFrom = items.childElementCount;
         more.click();
         refresh();
-      } else if (distance() - position() > 1) {
-        turn(1);
       }
     });
     for (const button of [previous, next]) button.addEventListener("blur", refresh);
