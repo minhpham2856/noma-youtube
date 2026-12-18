@@ -118,7 +118,7 @@ html[data-video-grid] ytd-search ytd-shelf-renderer:has([data-video-grid-shelf])
   }
 
   & .video-grid-shelf-button[data-direction="next"] {
-    inset-inline-end: -16px;
+    inset-inline-end: calc(var(--video-grid-shelf-end-gap, 0px) - 16px);
   }
 
   & .video-grid-shelf-button:not([data-show-more]):dir(rtl) {

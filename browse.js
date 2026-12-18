@@ -84,6 +84,20 @@
       button.hidden = !available && document.activeElement !== button;
       button.setAttribute("aria-disabled", String(!available));
     };
+    function alignNext(showMore) {
+      const lastCard = showMore && distance() <= 1 &&
+        Array.from(items.children).findLast(card => card.matches("ytd-video-renderer") && card.offsetWidth);
+      if (!lastCard) {
+        next.style.removeProperty("--video-grid-shelf-end-gap");
+        return;
+      }
+      const shelfBounds = list.getBoundingClientRect();
+      const cardBounds = lastCard.getBoundingClientRect();
+      const gap = getComputedStyle(list).direction === "rtl"
+        ? cardBounds.left - shelfBounds.left
+        : shelfBounds.right - cardBounds.right;
+      next.style.setProperty("--video-grid-shelf-end-gap", `${Math.max(0, gap)}px`);
+    }
     let revealFrom;
     function refresh() {
       const more = nativeMore();
@@ -101,6 +115,7 @@
       const count = moreLabel?.match(/\p{Nd}+/u)?.[0];
       label(next, count ? `+${count}` : "›", moreLabel || "Scroll to more videos");
       next.toggleAttribute("data-show-more", showMore);
+      alignNext(showMore);
       setAvailable(previous, position() > 1);
       setAvailable(next, canScrollForward || showMore);
     }
